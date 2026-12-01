@@ -1,0 +1,2 @@
+# O código tenta PySimpleGUI primeiro e usa FreeSimpleGUI como alternativa.
+FreeSimpleGUI
