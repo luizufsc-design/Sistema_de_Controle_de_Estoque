@@ -1,99 +1,43 @@
-# Sistema_de_Controle_de_Estoque — Tarefa 05 (INE5201)
+# Sistema de Controle de Estoque
 
-Aplicação de controle de estoque em Python, SQLite e interface gráfica compatível
-com PySimpleGUI. O sistema cadastra produtos, registra entradas e saídas, consulta
-saldo, alerta estoque baixo e exporta relatórios.
+Trabalho prático desenvolvido para a disciplina de Introdução à Ciência da Computação (INE5201) da Universidade Federal de Santa Catarina (UFSC). O projeto consiste na implementação de uma aplicação de gestão de inventário em Python, integrando persistência transacional em banco de dados SQLite, controle de entradas e saídas, alertas de estoque mínimo, indicadores gráficos, exportação de relatórios e uma interface gráfica interativa.
 
-## Requisitos e execução
+## Tecnologias Utilizadas
 
-- Python 3.10 ou superior
-- PySimpleGUI ou FreeSimpleGUI
+* **Python 3.10+** (linguagem de programação)
+* **PySimpleGUI / FreeSimpleGUI** (Biblioteca para construção da interface gráfica do usuário)
+* **SQLite** (Sistema de gerenciamento de banco de dados relacional embutido)
+* **Git & GitHub** (Controle de versão e versionamento em blocos sequenciais)
 
-O programa tenta importar PySimpleGUI primeiro e usa FreeSimpleGUI como alternativa
-compatível. Instale a dependência recomendada:
+## Como Executar
+
+1. Certifique-se de possuir o Python 3.10 ou superior instalado em seu ambiente.
+2. Instale a dependência gráfica necessária executando o gerenciador de pacotes através do arquivo `requirements.txt` (ou instale o `FreeSimpleGUI` via **Tools → Manage packages** no Thonny):
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Execute a partir da pasta do projeto:
+3. Execute o script principal através do terminal (ou pressione **F5** no Thonny) a partir da pasta do projeto — o banco `estoque.sqlite3` e suas tabelas são criados automaticamente na primeira execução:
 
 ```bash
 python estoque_gui.py
 ```
 
-No Thonny, instale `FreeSimpleGUI` em **Tools → Manage packages**, abra
-`estoque_gui.py` e pressione **F5**. O banco `estoque.sqlite3` e as tabelas são
-criados automaticamente na primeira execução.
+## Funcionalidades e Estrutura
 
-## Funcionalidades
+* **Interface em Abas (`estoque_gui.py`):** Navegação organizada entre *Painel* (com indicadores, valor total e gráfico de barras), *Produtos*, *Movimentações*, *Estoque atual* e *Relatórios*.
+* **Regras de Negócio e Banco Relacional (`db_estoque.py` e `banco.sql`):** Cadastro de itens com código imutável, bloqueio de exclusão para produtos com histórico, rejeição de saídas maiores que o saldo ou quantidades inválidas, e atualização atômica do saldo via transações SQLite (`registrar_movimentacao`).
+* **Exportação, Backup e Testes (`exportacao.py` e `tests/test_db_estoque.py`):** Geração de relatórios CSV da posição atual e do histórico em `relatorios/`, cópias de segurança consistentes em `backups/` via API nativa do SQLite, e suíte de testes unitários executável com `python -m unittest discover -s tests -v`.
 
-- Navegação por abas: Painel, Produtos, Movimentações, Estoque atual e Relatórios.
-- Cadastro e edição de código, nome, categoria, preço e estoque mínimo.
-- Código do produto não pode ser alterado após o cadastro para preservar o histórico.
-- Entradas e saídas atualizam o saldo e são gravadas na mesma transação SQLite.
-- Uma saída maior que o saldo e quantidades não positivas são rejeitadas.
-- Consulta por categoria, alerta de estoque baixo e histórico de movimentações.
-- Painel com indicadores e gráfico de barras das quantidades em estoque.
-- Cálculo do valor total em estoque.
-- Exportação CSV da posição atual e do histórico.
-- Backup consistente do SQLite pela API de backup do próprio SQLite.
-- Produto com movimentações não pode ser excluído; o histórico é preservado.
+---
 
-## Modelo do banco
+**Relato de uso do GitHub Copilot:**
 
-```mermaid
-erDiagram
-    PRODUTOS ||--o{ MOVIMENTACOES : possui
-    PRODUTOS {
-        TEXT codigo PK
-        TEXT nome
-        TEXT categoria
-        REAL preco
-        INTEGER quantidade
-        INTEGER estoque_minimo
-    }
-    MOVIMENTACOES {
-        INTEGER id PK
-        TEXT produto_codigo FK
-        TEXT tipo
-        INTEGER quantidade
-        TIMESTAMP data
-    }
-```
+O GitHub Copilot foi utilizado como assistente de inteligência artificial durante o desenvolvimento da Tarefa 05 (Sistema de Controle de Estoque) para auxiliar nas seguintes etapas:
 
-O esquema completo está em `banco.sql`. O saldo é alterado pela rotina
-`registrar_movimentacao`: atualização do produto e inclusão do histórico ocorrem
-na mesma transação, evitando que uma operação parcial deixe o banco inconsistente.
+1. Sugestão e estruturação inicial do esquema relacional (`banco.sql`) com as tabelas `PRODUTOS` e `MOVIMENTACOES`, incluindo chaves estrangeiras e restrições de integridade.
+2. Apoio na implementação da lógica de transações atômicas (`db_estoque.py`) para garantir que o registro de entradas/saídas e a atualização de saldo ocorram de forma consistente.
+3. Auxílio na criação das rotinas de exportação de relatórios CSV, backup nativo do SQLite (`exportacao.py`) e dos testes automatizados (`tests/test_db_estoque.py`).
+4. Suporte na montagem da interface gráfica dividida em abas, tabelas dinâmicas e gráfico de barras no painel principal utilizando PySimpleGUI/FreeSimpleGUI (`estoque_gui.py`).
 
-## Organização do código
-
-- `estoque_gui.py`: menu, abas e eventos da interface.
-- `db_estoque.py`: validações, CRUD, estoque, movimentações e indicadores.
-- `exportacao.py`: relatórios CSV e backup SQLite.
-- `banco.sql`: tabelas, restrições e índices.
-- `tests/test_db_estoque.py`: testes das regras e da persistência.
-
-## Relatórios, dados locais e testes
-
-Os CSVs são gravados em `relatorios/`; cópias de segurança ficam em `backups/`.
-Essas saídas e o banco local são ignorados pelo Git para não publicar dados de uso.
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-## Entrega no Moodle
-
-Anexe o link do repositório, `estoque_gui.py`, `banco.sql` e capturas de todas as
-telas do sistema aberto no Thonny. O vídeo demonstrativo de 2–3 minutos é opcional.
-
-## Registro detalhado do GitHub Copilot
-
-Complete com as sugestões que você realmente pediu ao Copilot, o que aproveitou ou
-alterou e como verificou o resultado:
-
-- Funcionalidade em que pedi ajuda:
-- Sugestão recebida:
-- O que aceitei ou modifiquei:
-- Como testei:
